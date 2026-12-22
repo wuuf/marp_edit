@@ -36,7 +36,6 @@ const text = () => page.evaluate(() => (document.querySelector('.cm-content') as
 const setText = async (value: string) => {
   await page.locator('.cm-content').click()
   await page.keyboard.press('ControlOrMeta+a')
-  await page.evaluate((v) => navigator.clipboard.writeText(v).catch(() => {}), '')
   await page.locator('.cm-content').fill(value)
 }
 const menu = (command: string) => app.evaluate(({ BrowserWindow }, name) => BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().includes('index.html'))!.webContents.send('menu', name), command)

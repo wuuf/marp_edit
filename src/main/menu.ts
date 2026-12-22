@@ -2,6 +2,7 @@ import { app, Menu, type BrowserWindow, type MenuItemConstructorOptions } from '
 import { basename } from 'node:path'
 import type { MenuCommand } from '../shared/types'
 import { settings } from './store'
+import { openExternal, REPOSITORY } from './windows'
 
 export const buildMenu = (getWindow: () => BrowserWindow | null, openPath: (path: string) => void): void => {
   const mac = process.platform === 'darwin'
@@ -97,8 +98,15 @@ export const buildMenu = (getWindow: () => BrowserWindow | null, openPath: (path
         ...(mac ? [{ role: 'front', label: 'Alle nach vorne bringen' } as MenuItemConstructorOptions] : [])
       ]
     },
-    // On macOS this entry is in the app menu.
-    ...(mac ? [] : [{ label: 'Hilfe', submenu: [{ role: 'about', label: `Über ${app.name}` }] } as MenuItemConstructorOptions])
+    {
+      role: 'help',
+      label: 'Hilfe',
+      submenu: [
+        { label: `${app.name} auf GitHub`, click: () => openExternal(REPOSITORY) },
+        // On macOS this entry is in the app menu.
+        ...(mac ? [] : [{ role: 'about', label: `Über ${app.name}` } as MenuItemConstructorOptions])
+      ]
+    }
   ]
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))
 }

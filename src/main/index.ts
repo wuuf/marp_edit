@@ -9,7 +9,7 @@ import { buildMenu } from './menu'
 import { registerPresentation, stopPresentation } from './present'
 import { handleScheme, registerScheme } from './protocol'
 import { runExport } from './export'
-import { disableSpellcheck, hardenWindow, loadPage, openExternal, preload } from './windows'
+import { disableSpellcheck, hardenWindow, loadPage, openExternal, preload, REPOSITORY } from './windows'
 
 if (process.env.MARP_EDITOR_USER_DATA) app.setPath('userData', process.env.MARP_EDITOR_USER_DATA)
 registerScheme()
@@ -209,7 +209,9 @@ if (!app.requestSingleInstanceLock()) {
       applicationName: app.name,
       applicationVersion: app.getVersion(),
       version: '',
-      ...(process.platform === 'linux' ? { copyright: `${credits}\n${copyright}` } : { credits, copyright })
+      ...(process.platform === 'linux'
+        ? { copyright: `${credits}\n${copyright}`, website: REPOSITORY }
+        : { credits: `${credits}\n${REPOSITORY.replace('https://', '')}`, copyright })
     })
     buildMenu(() => editor, openPath)
     createEditor()

@@ -3,6 +3,8 @@ import { join } from 'node:path'
 
 export const preload = join(import.meta.dirname, '../preload/index.cjs')
 
+export const REPOSITORY = 'https://github.com/wuuf/marp_edit'
+
 export const loadPage = (win: BrowserWindow, name: string, query: Record<string, string> = {}): void => {
   const dev = process.env.ELECTRON_RENDERER_URL
   const url = `${dev ?? 'marpedit://app'}/${name}.html?${new URLSearchParams(query)}`

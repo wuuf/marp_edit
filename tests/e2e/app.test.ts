@@ -94,9 +94,14 @@ it('starts with a three-slide presentation', async () => {
   await shot('start')
 })
 
-it('names author and license in the about box', async () => {
+it('offers the about box and a link to GitHub', async () => {
   const labels = await app.evaluate(({ Menu }) => Menu.getApplicationMenu()!.items.flatMap((item) => item.submenu?.items.map((entry) => entry.label) ?? []))
-  expect(labels).toContain('Über Marp Editor')
+  expect(labels).toEqual(expect.arrayContaining(['Über Marp Editor', 'Marp Editor auf GitHub']))
+  await app.evaluate(({ Menu, shell }) => {
+    shell.openExternal = (async (url: string) => void ((globalThis as unknown as { opened: string }).opened = url)) as never
+    Menu.getApplicationMenu()!.items.flatMap((item) => item.submenu?.items ?? []).find((entry) => entry.label === 'Marp Editor auf GitHub')!.click()
+  })
+  expect(await app.evaluate(() => (globalThis as unknown as { opened: string }).opened)).toBe('https://github.com/wuuf/marp_edit')
 })
 
 it('saves, also with images copied to assets', async () => {

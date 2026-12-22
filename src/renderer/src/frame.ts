@@ -37,7 +37,13 @@ const send = (message: FromFrame) => parent.postMessage(message, '*')
 let mode: FrameMode = 'preview'
 let shown: string[] = []
 let active = 0
-let quietUntil = 0
+/**
+ * Only scrolling done by hand moves the editor along. Without this distinction, editor and preview
+ * would keep pushing each other around on a slow computer. The time is renewed while the scrolling goes on.
+ */
+let handUntil = 0
+const byHand = () => (handUntil = performance.now() + 400)
+for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) addEventListener(type, byHand, { capture: true, passive: true })
 
 const slides = () => root.children as HTMLCollectionOf<HTMLElement>
 const indexOf = (target: EventTarget | null) => {
@@ -69,7 +75,7 @@ const setActive = (index: number, scroll: boolean): void => {
   const box = slide.getBoundingClientRect()
   if (mode === 'thumbs' && box.top >= 0 && box.bottom <= innerHeight) return
   if (mode === 'preview' && Math.abs(box.top - 16) < 2) return
-  quietUntil = performance.now() + 250
+  handUntil = 0
   scrollTo({ top: scrollY + box.top - (mode === 'thumbs' ? (innerHeight - box.height) / 2 : 16) })
 }
 
@@ -129,13 +135,17 @@ addEventListener('message', (event: MessageEvent<ToFrame>) => {
 
 let scheduled = false
 addEventListener('scroll', () => {
-  if (mode !== 'preview' || isDocument || scheduled || performance.now() < quietUntil) return
+  if (mode !== 'preview' || isDocument || performance.now() > handUntil) return
+  byHand()
+  if (scheduled) return
   scheduled = true
   requestAnimationFrame(() => {
     scheduled = false
-    if (performance.now() < quietUntil) return
-    const middle = innerHeight / 2
-    const index = [...slides()].findIndex((slide) => slide.getBoundingClientRect().bottom >= middle)
+    if (!handUntil) return
+    // From the top edge at the start to the bottom edge at the end, so that every slide gets its turn.
+    const room = document.documentElement.scrollHeight - innerHeight
+    const line = room > 0 ? (scrollY / room) * innerHeight : 0
+    const index = [...slides()].findIndex((slide) => slide.getBoundingClientRect().bottom >= line)
     if (index >= 0 && index !== active) {
       setActive(index, false)
       send({ type: 'visible', index })

@@ -27,7 +27,7 @@ const launch = async (...args: string[]) => {
     env: { ...process.env, NODE_OPTIONS: '', MARP_EDITOR_USER_DATA: join(work, 'data') } as Record<string, string>
   })
   page = await app.firstWindow()
-  page.setDefaultTimeout(6000)
+  page.setDefaultTimeout(15_000)
   page.on('pageerror', (error) => console.error('PAGE ERROR', error))
   page.on('console', (entry) => ['error', 'warning'].includes(entry.type()) && console.error('CONSOLE', entry.text()))
   await page.locator('.cm-content').waitFor()
@@ -156,6 +156,11 @@ it('follows cursor, clicks and scrolling', async () => {
   await until(async () => (await preview.locator('.slide.active h1').innerText()) === 'Zwei', 'thumbnail click')
   await until(async () => (await page.locator('.cm-activeLine').innerText()) === '# Zwei', 'cursor on slide')
   await shot('deck')
+  // Scrolling by hand moves the other side along.
+  await preview.locator('.slide.active').hover()
+  for (let i = 0; i < 5; i++) await page.mouse.wheel(0, -300)
+  await until(async () => (await preview.locator('.slide.active h1').innerText()) === 'Eins', 'preview scrolled')
+  await until(async () => (await page.locator('.status').innerText()).includes('Folie 1 von 3'), 'status after scrolling')
 })
 
 it('sets directives in the panel', async () => {

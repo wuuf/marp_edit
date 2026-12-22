@@ -60,7 +60,8 @@ class App {
   private presenting = false
   private renderTimer?: ReturnType<typeof setTimeout>
   private sessionTimer?: ReturnType<typeof setTimeout>
-  private muteScroll = 0
+  /** Until when scrolling in the editor counts as done by hand, and so moves the preview along. */
+  private handUntil = 0
   private untitled = 0
   private toastId = 0
 
@@ -170,6 +171,8 @@ class App {
   attach(parent: HTMLElement): () => void {
     this.view = new EditorView({ parent, state: this.current?.state })
     this.view.focus()
+    // On the scrolling element, because dragging the scroll bar counts as well.
+    for (const type of ['wheel', 'touchmove', 'pointerdown']) this.view.scrollDOM.addEventListener(type, () => this.scrollByHand(), { passive: true })
     return () => {
       this.view?.destroy()
       this.view = null
@@ -421,9 +424,13 @@ class App {
     this.reveal = { index, tick: this.reveal.tick + 1 }
   }
 
+  private scrollByHand(): void {
+    this.handUntil = performance.now() + 400
+  }
   private editorScrolled(): void {
     const { view, current: tab } = this
-    if (!view || !tab?.render || performance.now() < this.muteScroll) return
+    if (!view || !tab?.render || performance.now() > this.handUntil) return
+    this.scrollByHand()
     const top = view.lineBlockAtHeight(view.scrollDOM.scrollTop + view.scrollDOM.clientHeight * 0.25)
     const line = view.state.doc.lineAt(top.from).number - 1
     if (tab.render.mode === 'document') this.previewLine = line
@@ -438,7 +445,7 @@ class App {
     if (!range) return
     const lead = /^(?:[ \t]*\n)*/.exec(tab.text.slice(range.body, range.to))![0].length
     const at = Math.min(range.body + lead, view.state.doc.length)
-    this.muteScroll = performance.now() + 250
+    this.handUntil = 0
     view.dispatch({
       ...(cursor ? { selection: { anchor: at } } : {}),
       effects: EditorView.scrollIntoView(at, { y: 'start', yMargin: 40 })

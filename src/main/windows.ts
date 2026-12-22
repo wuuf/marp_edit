@@ -1,4 +1,4 @@
-import { shell, type BrowserWindow } from 'electron'
+import { shell, type BrowserWindow, type Session } from 'electron'
 import { join } from 'node:path'
 
 export const preload = join(import.meta.dirname, '../preload/index.cjs')
@@ -22,4 +22,10 @@ export const hardenWindow = (win: BrowserWindow): void => {
   win.webContents.on('will-navigate', (event) => event.preventDefault())
   win.webContents.on('will-attach-webview', (event) => event.preventDefault())
   win.webContents.session.setPermissionRequestHandler((_contents, permission, done) => done(permission === 'clipboard-sanitized-write'))
+}
+
+/** Chromium loads dictionaries from a Google server on Windows and Linux as soon as a language is set. */
+export const disableSpellcheck = (session: Session): void => {
+  session.setSpellCheckerEnabled(false)
+  if (process.platform !== 'darwin') session.setSpellCheckerLanguages([])
 }

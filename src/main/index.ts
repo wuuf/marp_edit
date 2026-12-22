@@ -9,7 +9,7 @@ import { buildMenu } from './menu'
 import { registerPresentation, stopPresentation } from './present'
 import { handleScheme, registerScheme } from './protocol'
 import { runExport } from './export'
-import { hardenWindow, loadPage, openExternal, preload } from './windows'
+import { disableSpellcheck, hardenWindow, loadPage, openExternal, preload } from './windows'
 
 if (process.env.MARP_EDITOR_USER_DATA) app.setPath('userData', process.env.MARP_EDITOR_USER_DATA)
 registerScheme()
@@ -199,7 +199,7 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     loadSettings()
     nativeTheme.themeSource = settings.appearance
-    sessions.defaultSession.setSpellCheckerEnabled(false)
+    disableSpellcheck(sessions.defaultSession)
     handleScheme()
     registerIpc()
     buildMenu(() => editor, openPath)

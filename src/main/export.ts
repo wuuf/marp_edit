@@ -1,4 +1,4 @@
-import { BrowserWindow } from 'electron'
+import { BrowserWindow, session } from 'electron'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -6,15 +6,18 @@ import { PDFDocument, PDFHexString, PDFName } from 'pdf-lib'
 import PptxGenJS from 'pptxgenjs'
 import type { ExportRequest } from '../shared/types'
 import { buildPage, type PageKind } from './page'
+import { disableSpellcheck } from './windows'
 
 /** Loads a finished page in an invisible window and hands it over once fonts and images are there. */
 const withPage = async <T>(html: string, size: { width: number; height: number }, use: (win: BrowserWindow) => Promise<T>): Promise<T> => {
   const dir = await mkdtemp(join(tmpdir(), 'marp-editor-'))
+  const exportSession = session.fromPartition('export')
+  disableSpellcheck(exportSession)
   const win = new BrowserWindow({
     show: false,
     useContentSize: true,
     ...size,
-    webPreferences: { offscreen: true, sandbox: true, spellcheck: false, partition: 'export' }
+    webPreferences: { offscreen: true, sandbox: true, spellcheck: false, session: exportSession }
   })
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   try {

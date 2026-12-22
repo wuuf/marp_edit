@@ -69,6 +69,8 @@ export const buildMenu = (getWindow: () => BrowserWindow | null, openPath: (path
         item('Vorschau', 'toggle-preview', 'CmdOrCtrl+3'),
         item('Marp-Einstellungen', 'toggle-panel', 'CmdOrCtrl+4'),
         line,
+        item('HTML-Tags kompakt', 'toggle-html', undefined, { type: 'checkbox', checked: settings.compactHtml }),
+        line,
         item('Schrift größer', 'font-bigger', 'CmdOrCtrl+Plus'),
         item('Schrift kleiner', 'font-smaller', 'CmdOrCtrl+-'),
         item('Schrift zurücksetzen', 'font-reset', 'CmdOrCtrl+0'),

@@ -47,6 +47,8 @@ export interface Settings {
   appearance: 'system' | 'light' | 'dark'
   fontSize: number
   autoSave: boolean
+  /** Shows HTML tags in the editor as short labels. */
+  compactHtml: boolean
   workspace: string | null
   recent: string[]
   sidebar: 'files' | 'slides' | null
@@ -122,4 +124,4 @@ export type MenuCommand =
   | 'font-bigger' | 'font-smaller' | 'font-reset'
   | 'new-slide' | 'columns' | 'note' | 'image'
   | 'export' | 'present' | 'present-notes' | 'add-theme'
-  | 'appearance-system' | 'appearance-light' | 'appearance-dark' | 'toggle-autosave'
+  | 'appearance-system' | 'appearance-light' | 'appearance-dark' | 'toggle-autosave' | 'toggle-html'

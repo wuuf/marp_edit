@@ -1,7 +1,7 @@
 {
   "name": "marp-editor",
   "productName": "Marp Editor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Schlanker Markdown- und Marp-Editor für Windows, macOS und Linux",
   "private": true,
   "type": "module",

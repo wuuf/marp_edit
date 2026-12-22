@@ -11,11 +11,12 @@ import { bracketMatching, HighlightStyle, indentOnInput, LanguageDescription, La
 import { shell } from '@codemirror/legacy-modes/mode/shell'
 import { stexMath } from '@codemirror/legacy-modes/mode/stex'
 import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search'
-import { EditorState, type Extension } from '@codemirror/state'
+import { Compartment, EditorState, type Extension } from '@codemirror/state'
 import { drawSelection, dropCursor, EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view'
 import { parseMixed } from '@lezer/common'
 import { styleTags, tags as t } from '@lezer/highlight'
 import type { MarkdownConfig } from '@lezer/markdown'
+import { compactHtml } from './html'
 
 const stex = StreamLanguage.define(stexMath)
 
@@ -116,13 +117,17 @@ const phrases = EditorState.phrases.of({
   'on line': 'in Zeile', 'replaced $ matches': '$ Treffer ersetzt', 'replaced match on line $': 'Treffer in Zeile $ ersetzt'
 })
 
-export const createExtensions = (listeners: Extension): Extension => [
+const htmlView = new Compartment()
+/** Switches between short labels and the full code of HTML tags. */
+export const showCompactHtml = (on: boolean) => ({ effects: htmlView.reconfigure(on ? compactHtml : []) })
+
+export const createExtensions = (listeners: Extension, compact: boolean): Extension => [
   lineNumbers(), highlightActiveLine(), highlightActiveLineGutter(), history(), drawSelection(), dropCursor(),
   indentOnInput(), bracketMatching(), closeBrackets(), autocompletion(), search({ top: true }), highlightSelectionMatches(),
   EditorState.allowMultipleSelections.of(true), EditorView.lineWrapping,
   EditorView.contentAttributes.of({ 'aria-label': 'Markdown-Editor' }),
   yamlFrontmatter({ content: markdown({ base: markdownLanguage, codeLanguages: languages, extensions: [math], addKeymap: false }) }),
-  syntaxHighlighting(highlight), theme, phrases,
+  syntaxHighlighting(highlight), theme, phrases, htmlView.of(compact ? compactHtml : []),
   keymap.of([...closeBracketsKeymap, ...markdownKeymap, ...searchKeymap, ...historyKeymap, ...completionKeymap, indentWithTab, ...defaultKeymap.filter((k) => k.key !== 'Mod-Enter')]),
   listeners
 ]

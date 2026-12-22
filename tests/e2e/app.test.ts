@@ -344,8 +344,26 @@ it('asks before quitting with unsaved changes', async () => {
   expect(await page.getByText('wiederhergestellt').count()).toBe(0)
 })
 
+it('shows HTML tags as short labels', async () => {
+  const source = '---\nmarp: true\n---\n\n## Vergleich\n\n<style scoped>\n.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }\n</style>\n\n<div class="columns">\n<div>\n\n### Vorher\n\n- Viele Tags\n- Wenig Überblick\n\n</div>\n<div style="background: #eef; padding: 1rem">\n\n### Nachher\n\nMit <span style="color: red">Etiketten</span> und H<sub>2</sub>O<br>\n\n</div>\n</div>\n\nEnde'
+  await setText(source)
+  const chips = page.locator('.cm-tag-chip')
+  await until(async () => (await chips.count()) === 9, 'labels')
+  expect(await chips.first().innerText()).toContain('CSS')
+  await shot('html')
+  await chips.filter({ hasText: /^columns/ }).click()
+  await until(async () => (await page.locator('.cm-activeLine').innerText()) === '<div class="columns">', 'code on the line with the cursor')
+  await shot('html-cursor')
+  await menu('toggle-html')
+  await until(async () => (await chips.count()) === 0, 'full code')
+  await shot('html-off')
+  await menu('toggle-html')
+  await until(async () => (await chips.count()) === 8, 'labels again')
+  expect(await text()).toBe(source)
+})
+
 it('stays responsive with 80 slides', async () => {
-  await setText('---\nmarp: true\n---\n' + Array.from({ length: 80 }, (_, i) => `\n# Folie ${i + 1}\n\n- Punkt $x^${i}$\n\n\`\`\`js\nconst a = ${i}\n\`\`\`\n`).join('\n---\n'))
+  await setText('---\nmarp: true\n---\n' + Array.from({ length: 80 }, (_, i) => `\n# Folie ${i + 1}\n\n<div class="box">\n\n- Punkt $x^${i}$\n\n\`\`\`js\nconst a = ${i}\n\`\`\`\n\n</div>\n`).join('\n---\n'))
   await until(async () => (await preview.locator('.slide').count()) === 80, '80 slides')
   await page.locator('.cm-content').press('ControlOrMeta+End')
   const longest = await page.evaluate(async () => {

@@ -11,6 +11,7 @@ const defaults: Settings = {
   appearance: 'system',
   fontSize: 14,
   autoSave: false,
+  compactHtml: true,
   workspace: null,
   recent: [],
   sidebar: 'slides',

@@ -7,6 +7,7 @@ Ein Markdown-Editor für den Desktop, der aus Text sofort [Marp](https://marp.ap
 ## Funktionen
 
 - Tabs, Dateiexplorer und Syntax-Highlighting für Markdown (GFM), Frontmatter, Code-Blöcke, HTML und LaTeX-Formeln
+- HTML-Tags erscheinen im Editor als kurze Etiketten mit eingerückten Bereichen; den vollen Code zeigt die Zeile mit dem Cursor (*Darstellung > HTML-Tags kompakt*)
 - Live-Vorschau, die dem Cursor und dem Scrollen folgt, dazu eine Folienübersicht zum Springen und Umordnen
 - Design-Panel für Theme, Foliengröße, Seitenzahlen, Kopf- und Fußzeile, Farben und Hintergrundbilder, für alle Folien oder nur eine
 - Bilder per Drag & Drop oder aus der Zwischenablage; sie landen im Ordner `assets` neben dem Dokument

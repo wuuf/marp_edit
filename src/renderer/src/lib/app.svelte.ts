@@ -4,7 +4,7 @@ import { openSearchPanel } from '@codemirror/search'
 import { EditorView } from '@codemirror/view'
 import type { ExportFormat, FileNode, MenuCommand, OpenedFile, PdfNotes, PptxMode, RenderResult, Settings, StoredTheme } from '../../../shared/types'
 import { basename, dirname, encodePath, extension, fileUrl, IMAGE_EXTENSIONS, MARKDOWN_EXTENSIONS, relativePath, resolveReference } from '../../../shared/paths'
-import { createExtensions } from './editor'
+import { createExtensions, showCompactHtml } from './editor'
 import { platform } from './platform'
 import { renderInWorker } from './renderer'
 import * as marp from './slides'
@@ -149,7 +149,7 @@ class App {
       scroll: () => this.editorScrolled(),
       paste: (event) => this.dropImages(event.clipboardData, null, event),
       drop: (event, view) => this.dropImages(event.dataTransfer, view.posAtCoords({ x: event.clientX, y: event.clientY }), event)
-    })]) })
+    })], this.settings.compactHtml) })
     tab.saved = content === saved ? tab.state.doc : tab.state.toText(saved)
     tab.dirty = content !== saved
     return tab
@@ -667,6 +667,14 @@ class App {
       'appearance-system': () => this.update({ appearance: 'system' }),
       'appearance-light': () => this.update({ appearance: 'light' }),
       'appearance-dark': () => this.update({ appearance: 'dark' }),
+      'toggle-html': () => {
+        this.update({ compactHtml: !settings.compactHtml })
+        const change = showCompactHtml(this.settings.compactHtml)
+        for (const tab of this.tabs) {
+          if (tab === this.current && view) view.dispatch(change)
+          else tab.state = tab.state.update(change).state
+        }
+      },
       'toggle-autosave': () => {
         this.update({ autoSave: !settings.autoSave })
         if (this.settings.autoSave) for (const tab of this.tabs) if (tab.path && tab.dirty && !tab.conflict) this.save(tab)

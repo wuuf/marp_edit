@@ -1,0 +1,25 @@
+import { shell, type BrowserWindow } from 'electron'
+import { join } from 'node:path'
+
+export const preload = join(import.meta.dirname, '../preload/index.cjs')
+
+export const loadPage = (win: BrowserWindow, name: string, query: Record<string, string> = {}): void => {
+  const dev = process.env.ELECTRON_RENDERER_URL
+  const url = `${dev ?? 'marpedit://app'}/${name}.html?${new URLSearchParams(query)}`
+  win.loadURL(url).catch((error) => console.error('Seite konnte nicht geladen werden:', error))
+}
+
+export const openExternal = (url: string): void => {
+  if (/^(https?|mailto):/i.test(url)) shell.openExternal(url).catch(console.error)
+}
+
+/** The app never navigates away from its own pages, whatever a document links to. */
+export const hardenWindow = (win: BrowserWindow): void => {
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    openExternal(url)
+    return { action: 'deny' }
+  })
+  win.webContents.on('will-navigate', (event) => event.preventDefault())
+  win.webContents.on('will-attach-webview', (event) => event.preventDefault())
+  win.webContents.session.setPermissionRequestHandler((_contents, permission, done) => done(permission === 'clipboard-sanitized-write'))
+}

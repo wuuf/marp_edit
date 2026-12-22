@@ -1,0 +1,55 @@
+# Marp Editor
+
+Ein Markdown-Editor für den Desktop, der aus Text sofort [Marp](https://marp.app)-Folien macht. Läuft unter macOS, Windows und Linux, ohne Konto, ohne Telemetrie und ohne Internet.
+
+## Funktionen
+
+- Tabs, Dateiexplorer und Syntax-Highlighting für Markdown (GFM), Frontmatter, Code-Blöcke, HTML und LaTeX-Formeln
+- Live-Vorschau, die dem Cursor und dem Scrollen folgt, dazu eine Folienübersicht zum Springen und Umordnen
+- Design-Panel für Theme, Foliengröße, Seitenzahlen, Kopf- und Fußzeile, Farben und Hintergrundbilder, für alle Folien oder nur eine
+- Bilder per Drag & Drop oder aus der Zwischenablage; sie landen im Ordner `assets` neben dem Dokument
+- Export nach PDF (auch mit Notizen), PowerPoint, HTML, PNG und JPEG
+- Vollbild-Präsentation und Referentenansicht mit nächster Folie, Timer und Notizen
+- Ungespeicherte Änderungen überstehen einen Absturz
+
+Eigene Marp-Themes (`.css` mit `/* @theme name */`) erkennt der Editor neben dem Dokument, im geöffneten Ordner und in dessen Unterordner `themes`. Über *Datei > Theme hinzufügen* stehen sie in allen Projekten bereit.
+
+Die Folien einer PowerPoint-Datei sind Bilder. Der Text darauf lässt sich in PowerPoint nicht bearbeiten, Sprechernotizen schon.
+
+### Tasten beim Präsentieren
+
+| Taste | Wirkung |
+| --- | --- |
+| Pfeile, Leertaste, Bild auf/ab | Blättern |
+| `B` | Schwarzer Bildschirm |
+| `P` | Referentenansicht öffnen |
+| `Esc` | Beenden |
+
+## Entwicklung
+
+Benötigt Node.js 22 oder neuer.
+
+```bash
+npm install
+npm start          # bauen und starten
+npm run dev        # mit Live-Reload
+npm run check      # Typprüfung
+npm test           # Unit-Tests
+npm run test:e2e   # steuert die echte App (Linux ohne Bildschirm: xvfb-run -a npm run test:e2e)
+npm run dist       # Installer für das aktuelle System nach release/
+```
+
+| Ordner | Inhalt |
+| --- | --- |
+| `src/main` | Electron: Fenster, Dateien, Export, Menü |
+| `src/preload` | Schnittstelle zwischen Oberfläche und Electron |
+| `src/renderer` | Oberfläche (Svelte, CodeMirror, Marp Core) |
+| `src/shared` | Gemeinsame Typen und Pfadfunktionen |
+
+Die Oberfläche spricht nur über `src/renderer/src/lib/platform.ts` mit Electron. Eine andere Hülle, etwa für Mobilgeräte, muss nur diese Schnittstelle bereitstellen.
+
+Dokumente können beliebiges HTML enthalten. Die Vorschau läuft deshalb in einem abgeschotteten Frame ohne Zugriff auf die App, und Skripte aus Dokumenten werden nicht ausgeführt.
+
+## Installer
+
+Ein Tag wie `v0.1.0` lässt GitHub Actions die Installer für alle Systeme bauen und legt einen Release-Entwurf an. Die Installer sind nicht mit einem Entwicklerzertifikat signiert, daher warnen macOS und Windows beim ersten Start.

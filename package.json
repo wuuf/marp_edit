@@ -1,0 +1,72 @@
+{
+  "name": "marp-editor",
+  "productName": "Marp Editor",
+  "version": "0.1.0",
+  "description": "Schlanker Markdown- und Marp-Editor für Windows, macOS und Linux",
+  "private": true,
+  "type": "module",
+  "main": "out/main/index.js",
+  "devDependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.12",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/lang-sql": "^6.10.0",
+    "@codemirror/lang-yaml": "^6.1.4",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/legacy-modes": "^6.5.5",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@fontsource/lato": "^5.3.1",
+    "@fontsource/roboto-mono": "^5.3.1",
+    "@lezer/common": "^1.5.7",
+    "@lezer/highlight": "^1.2.5",
+    "@lezer/markdown": "^1.8.3",
+    "@lucide/svelte": "^1.95.0",
+    "@marp-team/marp-core": "^4.4.0",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^26.6.12",
+    "codemirror": "^6.0.2",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "highlight.js": "^11.13.0",
+    "katex": "^0.19.1",
+    "markdown-it": "^15.2.0",
+    "pdf-lib": "^1.17.1",
+    "playwright-core": "^1.66.1",
+    "pptxgenjs": "^4.0.1",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "author": {
+    "name": "Marp Editor"
+  },
+  "scripts": {
+    "fonts": "node scripts/copy-fonts.mjs",
+    "dev": "npm run fonts && electron-vite dev",
+    "build": "npm run fonts && electron-vite build",
+    "start": "npm run build && electron .",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run tests/unit",
+    "test:e2e": "npm run build && vitest run tests/e2e",
+    "dist": "npm run build && electron-builder --publish never"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wuuf/marp_edit.git"
+  },
+  "desktopName": "marp-editor.desktop"
+}

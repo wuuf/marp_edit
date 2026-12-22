@@ -1,0 +1,39 @@
+:root {
+  color-scheme: light dark;
+  --ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, 'Liberation Mono', monospace;
+  --surface: light-dark(#ffffff, #1b1d21);
+  --chrome: light-dark(#f4f5f7, #23262b);
+  --hover: light-dark(#e6e9ed, #31353c);
+  --border: light-dark(#dadee3, #343941);
+  --text: light-dark(#1f2429, #dfe2e7);
+  --muted: light-dark(#59616b, #9aa2ac);
+  --faint: light-dark(#939ba5, #666e79);
+  --accent: light-dark(#0a7d74, #41c4b7);
+  --on-accent: light-dark(#ffffff, #0c1f1d);
+  --danger: light-dark(#b3261e, #ff9a92);
+  --line-active: light-dark(#0a7d740a, #41c4b70d);
+  --selection: light-dark(#bfe3df, #24504c);
+  --selection-soft: light-dark(#dff1ef, #223b39);
+  --syn-heading: light-dark(#7a3ea8, #d0a5f5);
+  --syn-link: light-dark(#0b63c5, #7ab7ff);
+  --syn-mark: light-dark(#0a7d74, #41c4b7);
+  --syn-string: light-dark(#8a4b08, #e8b777);
+  --syn-keyword: light-dark(#b3264a, #ff91a4);
+  --syn-name: light-dark(#0b5a9c, #8cc4f7);
+  --syn-value: light-dark(#a04a00, #ffb86b);
+  --syn-comment: light-dark(#5f6b77, #8b95a1);
+}
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body { font: 13px/1.4 var(--ui); color: var(--text); background: var(--chrome); overflow: hidden; user-select: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { border: 0; background: none; border-radius: 6px; padding: 5px 8px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+button:hover:not(:disabled) { background: var(--hover); }
+button:disabled { opacity: .45; }
+button.primary { background: var(--accent); color: var(--on-accent); padding-inline: 12px; }
+button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--text)); }
+button.on { background: var(--hover); color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+input:not([type]), input[type='text'], select, textarea { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; }
+input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); margin: 0; }

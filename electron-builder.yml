@@ -1,0 +1,40 @@
+appId: io.github.wuuf.marp-editor
+productName: Marp Editor
+artifactName: Marp-Editor-${version}-${os}-${arch}.${ext}
+directories:
+  output: release
+  buildResources: build
+files:
+  - out/**
+  - resources/**
+  - package.json
+# Chromium brings a language file for every locale; the interface only needs these.
+electronLanguages: [de, en, en-US]
+fileAssociations:
+  - ext: [md, markdown]
+    name: Markdown
+    description: Markdown-Dokument
+    role: Editor
+    rank: Alternate
+mac:
+  category: public.app-category.productivity
+  target:
+    - { target: dmg, arch: [arm64, x64] }
+  # Without a Developer ID the app is signed ad hoc, which Apple Silicon requires as a minimum.
+  identity: '-'
+  hardenedRuntime: false
+win:
+  target:
+    - { target: nsis, arch: [x64, arm64] }
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+linux:
+  category: Office
+  maintainer: wuuf
+  syncDesktopName: true
+  synopsis: Markdown- und Marp-Editor
+  target:
+    - { target: AppImage, arch: [x64] }
+    - { target: deb, arch: [x64] }
+    - { target: rpm, arch: [x64] }

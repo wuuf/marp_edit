@@ -2,7 +2,7 @@ import { EditorSelection, EditorState, type Text } from '@codemirror/state'
 import { redo, undo } from '@codemirror/commands'
 import { openSearchPanel } from '@codemirror/search'
 import { EditorView } from '@codemirror/view'
-import type { ExportFormat, FileNode, MenuCommand, OpenedFile, PdfNotes, RenderResult, Settings, StoredTheme } from '../../../shared/types'
+import type { ExportFormat, FileNode, MenuCommand, OpenedFile, PdfNotes, PptxMode, RenderResult, Settings, StoredTheme } from '../../../shared/types'
 import { basename, dirname, encodePath, extension, fileUrl, IMAGE_EXTENSIONS, MARKDOWN_EXTENSIONS, relativePath, resolveReference } from '../../../shared/paths'
 import { createExtensions } from './editor'
 import { platform } from './platform'
@@ -584,14 +584,14 @@ class App {
 
   // ---- Export and presentation -------------------------------------------
 
-  async export(format: ExportFormat, pdfNotes: PdfNotes): Promise<void> {
+  async export(format: ExportFormat, pdfNotes: PdfNotes, pptxMode: PptxMode): Promise<void> {
     const tab = this.current
     if (!tab || this.exporting) return
     this.exporting = true
     try {
       const title = marp.getDirective(tab.text, 'title') || tab.title
       const result = await platform.export({
-        format, pdfNotes, title, baseDir: tab.baseDir, suggestedName: tab.title, render: await this.fresh(tab)
+        format, pdfNotes, pptxMode, title, baseDir: tab.baseDir, suggestedName: tab.title, render: await this.fresh(tab)
       })
       if (!result) return
       this.exportOpen = false

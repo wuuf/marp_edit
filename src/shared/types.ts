@@ -81,11 +81,14 @@ export interface Startup {
 }
 
 export type ExportFormat = 'pdf' | 'pptx' | 'html' | 'png' | 'jpeg'
+/** `editable`: real text boxes, tables and pictures. `images`: one picture per slide. */
+export type PptxMode = 'editable' | 'images'
 export type PdfNotes = 'none' | 'comments' | 'pages'
 
 export interface ExportRequest {
   format: ExportFormat
   pdfNotes: PdfNotes
+  pptxMode: PptxMode
   render: RenderResult
   title: string
   /** Folder that relative image paths refer to. */

@@ -14,7 +14,12 @@ Ein Markdown-Editor für den Desktop, der aus Text sofort [Marp](https://marp.ap
 
 Eigene Marp-Themes (`.css` mit `/* @theme name */`) erkennt der Editor neben dem Dokument, im geöffneten Ordner und in dessen Unterordner `themes`. Über *Datei > Theme hinzufügen* stehen sie in allen Projekten bereit.
 
-Die Folien einer PowerPoint-Datei sind Bilder. Der Text darauf lässt sich in PowerPoint nicht bearbeiten, Sprechernotizen schon.
+### PowerPoint
+
+Der Export kennt zwei Arten:
+
+- **Bearbeitbar:** Texte, Listen, Tabellen und Bilder werden echte PowerPoint-Objekte. Formeln und Absätze mit Formeln bleiben Bilder, Verzierungen des Themes liegen im Folienhintergrund. Schriften, die PowerPoint nicht kennt, ersetzt der Export durch ähnliche, daher können Umbrüche leicht abweichen.
+- **Als Bilder:** Jede Folie ist ein Bild und sieht genau aus wie die Vorschau.
 
 ### Tasten beim Präsentieren
 

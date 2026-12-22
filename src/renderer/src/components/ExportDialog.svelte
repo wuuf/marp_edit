@@ -1,14 +1,15 @@
 <script lang="ts">
-  import type { ExportFormat, PdfNotes } from '../../../shared/types'
+  import type { ExportFormat, PdfNotes, PptxMode } from '../../../shared/types'
   import { app } from '../lib/app.svelte'
 
   let dialog: HTMLDialogElement
   let format = $state<ExportFormat>('pdf')
   let notes = $state<PdfNotes>('none')
+  let pptx = $state<PptxMode>('editable')
   const slides = $derived(app.current?.render?.mode !== 'document')
   const FORMATS = [
     ['pdf', 'PDF', 'Zum Verteilen und Drucken'],
-    ['pptx', 'PowerPoint', 'Folien als Bilder, Notizen bleiben erhalten'],
+    ['pptx', 'PowerPoint', 'Zum Weiterbearbeiten, mit Notizen'],
     ['html', 'HTML', 'Eine Datei, läuft in jedem Browser'],
     ['png', 'PNG-Bilder', 'Ein Bild pro Folie, verlustfrei'],
     ['jpeg', 'JPEG-Bilder', 'Ein Bild pro Folie, kleinere Dateien']
@@ -24,7 +25,7 @@
 </script>
 
 <dialog bind:this={dialog} onclose={() => (app.exportOpen = false)} oncancel={(e) => app.exporting && e.preventDefault()} aria-labelledby="export-title">
-  <form onsubmit={(e) => { e.preventDefault(); app.export(format, notes) }}>
+  <form onsubmit={(e) => { e.preventDefault(); app.export(format, notes, pptx) }}>
     <h2 id="export-title">Exportieren</h2>
     <div class="formats">
       {#each formats as [id, label, hint] (id)}
@@ -38,6 +39,15 @@
           <option value="comments">Als Kommentar auf jeder Folie</option>
           <option value="pages">Unter jeder Folie (A4-Handout)</option>
         </select>
+      </label>
+    {/if}
+    {#if format === 'pptx'}
+      <label class="notes">Folien
+        <select bind:value={pptx} disabled={app.exporting}>
+          <option value="editable">Bearbeitbar (Texte, Listen, Tabellen, Bilder)</option>
+          <option value="images">Als Bilder (sieht genau aus wie die Vorschau)</option>
+        </select>
+        {#if pptx === 'editable'}<small>Formeln bleiben Bilder. Umbrüche können leicht abweichen.</small>{/if}
       </label>
     {/if}
     <footer>

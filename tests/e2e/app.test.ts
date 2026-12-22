@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import JSZip from 'jszip'
 import { PDFDict, PDFDocument, PDFName } from 'pdf-lib'
 import { _electron, type ElectronApplication, type FrameLocator, type Page } from 'playwright-core'
 import { toPosix } from '../../src/shared/paths'
@@ -55,12 +56,12 @@ const until = async (check: () => unknown, what = 'condition') => {
   }
   throw new Error(`Timeout: ${what}`)
 }
-const exportAs = async (label: string, target: string, notes?: string) => {
+const exportAs = async (label: string, target: string, choice?: string) => {
   await answer('save', target)
   await answer('open', target)
   await menu('export')
   await page.getByRole('radio', { name: label }).check()
-  if (notes) await page.getByLabel('Sprechernotizen').selectOption(notes)
+  if (choice) await page.locator('dialog select').selectOption(choice)
   await page.getByRole('button', { name: 'Exportieren …' }).click()
   await until(async () => {
     const toasts = await page.locator('.toasts').innerText()
@@ -78,7 +79,7 @@ beforeAll(async () => {
 })
 afterAll(async () => {
   await app?.evaluate(({ app }) => app.exit()).catch(() => {})
-  rmSync(work, { recursive: true, force: true })
+  rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 })
 })
 
 it('starts with a three-slide presentation', async () => {
@@ -197,11 +198,21 @@ it('exports every format', async () => {
   await exportAs('PDF', join(work, 'handout.pdf'), 'pages')
   expect((await PDFDocument.load(readFileSync(join(work, 'handout.pdf')))).getPageCount()).toBe(3)
 
-  await exportAs('PowerPoint', join(work, 'a.pptx'))
-  const list = execFileSync('unzip', ['-l', join(work, 'a.pptx')]).toString()
-  expect(list.match(/ppt\/slides\/slide\d+\.xml$/gm)).toHaveLength(3)
-  expect(list.match(/ppt\/media\/\S+\.png/g)).toHaveLength(3)
-  expect(execFileSync('unzip', ['-p', join(work, 'a.pptx'), 'ppt/notesSlides/notesSlide1.xml']).toString()).toContain('Notiz „Ü“ eins')
+  await exportAs('PowerPoint', join(work, 'bilder.pptx'), 'images')
+  const pictures = await JSZip.loadAsync(readFileSync(join(work, 'bilder.pptx')))
+  expect(pictures.file(/^ppt\/slides\/slide\d+\.xml$/)).toHaveLength(3)
+  expect(pictures.file(/^ppt\/media\/.+\.png$/)).toHaveLength(3)
+  expect(await pictures.file('ppt/notesSlides/notesSlide1.xml')!.async('string')).toContain('Notiz „Ü“ eins')
+
+  await exportAs('PowerPoint', join(work, 'a.pptx'), 'editable')
+  const deck = await JSZip.loadAsync(readFileSync(join(work, 'a.pptx')))
+  const slides = await Promise.all([1, 2, 3].map((n) => deck.file(`ppt/slides/slide${n}.xml`)!.async('string')))
+  const words = slides.map((xml) => [...xml.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map((m) => m[1]))
+  expect(words[0]).toEqual(['Eins', 'Kurs: 10b'])
+  expect(words[1]).toEqual(['Zwei', 'a', 'b', 'Kurs: 10b'])
+  expect(words[2].join('')).toContain('def f(x): return "ok"'.replace(/"/g, '&quot;'))
+  expect(slides[1].match(/<a:buChar char="•"/g)).toHaveLength(2)
+  expect(await deck.file('ppt/notesSlides/notesSlide1.xml')!.async('string')).toContain('Notiz „Ü“ eins')
 
   await exportAs('HTML', join(work, 'a.html'))
   const html = readFileSync(join(work, 'a.html'), 'utf8')
@@ -287,8 +298,11 @@ it('restores unsaved text after a crash', async () => {
   await page.locator('.cm-content').press('ControlOrMeta+End')
   await page.keyboard.type('Entwurf 123')
   await new Promise((resolve) => setTimeout(resolve, 900))
+  const gone = new Promise((resolve) => app.process().once('exit', resolve))
   app.process().kill('SIGKILL')
-  await new Promise((resolve) => setTimeout(resolve, 500))
+  await gone
+  // Helper processes notice a moment later and hold files open until then.
+  await new Promise((resolve) => setTimeout(resolve, 2500))
   await launch()
   expect(await text()).toContain('Entwurf 123')
   await page.getByText('wiederhergestellt').waitFor()

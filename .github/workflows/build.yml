@@ -3,7 +3,6 @@ name: Tests und Installer
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -11,6 +10,22 @@ permissions:
   contents: read
 
 jobs:
+  # A version in package.json that has no release yet gets one. Raising the number is all it takes.
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      release: ${{ steps.check.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        run: |
+          tag="v$(jq -r .version package.json)"
+          release=false
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ -z "$(git ls-remote --tags origin "refs/tags/$tag")" ]; then release=true; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+
   test:
     runs-on: ubuntu-latest
     steps:
@@ -22,10 +37,10 @@ jobs:
       - run: npm test
       - run: xvfb-run -a -s "-screen 0 1600x1000x24" npm run test:e2e
 
-  # Installers are only built for version tags and on request, because macOS runners are expensive.
+  # Installers are only built for a new version and on request, because they take long.
   installer:
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
-    needs: test
+    needs: [version, test]
+    if: needs.version.outputs.release == 'true' || github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
@@ -60,14 +75,16 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: installer
+    needs: [version, installer]
+    if: needs.version.outputs.release == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: installer, merge-multiple: true }
-      - run: gh release create "$GITHUB_REF_NAME" installer/* --draft --generate-notes --repo "$GITHUB_REPOSITORY"
+      - run: gh release create "$TAG" installer/* --target "$GITHUB_SHA" --title "Marp Editor ${TAG#v}" --notes-file .github/release-notes.md --generate-notes
         env:
+          TAG: ${{ needs.version.outputs.tag }}
           GH_TOKEN: ${{ github.token }}

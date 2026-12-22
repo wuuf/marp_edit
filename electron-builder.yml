@@ -29,6 +29,8 @@ win:
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
+  # One installer per processor type instead of an additional one with both.
+  buildUniversalInstaller: false
 linux:
   category: Office
   maintainer: wuuf

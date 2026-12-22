@@ -2,6 +2,8 @@
 
 Ein Markdown-Editor für den Desktop, der aus Text sofort [Marp](https://marp.app)-Folien macht. Läuft unter macOS, Windows und Linux, ohne Konto, ohne Telemetrie und ohne Internet.
 
+**[Neueste Version herunterladen](https://github.com/wuuf/marp_edit/releases/latest)**
+
 ## Funktionen
 
 - Tabs, Dateiexplorer und Syntax-Highlighting für Markdown (GFM), Frontmatter, Code-Blöcke, HTML und LaTeX-Formeln
@@ -55,6 +57,13 @@ Die Oberfläche spricht nur über `src/renderer/src/lib/platform.ts` mit Electro
 
 Dokumente können beliebiges HTML enthalten. Die Vorschau läuft deshalb in einem abgeschotteten Frame ohne Zugriff auf die App, und Skripte aus Dokumenten werden nicht ausgeführt.
 
-## Installer
+## Neue Version veröffentlichen
 
-Ein Tag wie `v0.1.0` lässt GitHub Actions die Installer für alle Systeme bauen und legt einen Release-Entwurf an. Die Installer sind nicht mit einem Entwicklerzertifikat signiert, daher warnen macOS und Windows beim ersten Start.
+```bash
+npm version 0.2.0 --no-git-tag-version
+git commit -am "Version 0.2.0" && git push
+```
+
+Sobald auf `main` eine Versionsnummer steht, zu der es noch kein Release gibt, baut GitHub Actions die Installer, testet die fertige App auf macOS und Windows und veröffentlicht das Release. Schlägt ein Test fehl, erscheint keines.
+
+Die Installer sind nicht mit einem Entwicklerzertifikat signiert, daher warnen macOS und Windows beim ersten Start.

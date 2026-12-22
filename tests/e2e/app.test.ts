@@ -298,11 +298,9 @@ it('restores unsaved text after a crash', async () => {
   await page.locator('.cm-content').press('ControlOrMeta+End')
   await page.keyboard.type('Entwurf 123')
   await new Promise((resolve) => setTimeout(resolve, 900))
-  const gone = new Promise((resolve) => app.process().once('exit', resolve))
-  app.process().kill('SIGKILL')
-  await gone
-  // Helper processes notice a moment later and hold files open until then.
-  await new Promise((resolve) => setTimeout(resolve, 2500))
+  // On Windows app.process() is only the shell around the app, so the app is asked for its own process id.
+  process.kill(await app.evaluate(() => process.pid), 'SIGKILL')
+  await new Promise((resolve) => setTimeout(resolve, 2000))
   await launch()
   expect(await text()).toContain('Entwurf 123')
   await page.getByText('wiederhergestellt').waitFor()

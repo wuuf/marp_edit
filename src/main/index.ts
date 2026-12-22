@@ -202,6 +202,15 @@ if (!app.requestSingleInstanceLock()) {
     disableSpellcheck(sessions.defaultSession)
     handleScheme()
     registerIpc()
+    const credits = 'Ein Vibe-Coding-Projekt von Michael Graf\nUnter der Apache-2.0-Lizenz'
+    const copyright = '© 2026 Michael Graf'
+    // Linux has no field for credits.
+    app.setAboutPanelOptions({
+      applicationName: app.name,
+      applicationVersion: app.getVersion(),
+      version: '',
+      ...(process.platform === 'linux' ? { copyright: `${credits}\n${copyright}` } : { credits, copyright })
+    })
     buildMenu(() => editor, openPath)
     createEditor()
   })

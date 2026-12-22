@@ -1,5 +1,6 @@
 appId: io.github.wuuf.marp-editor
 productName: Marp Editor
+copyright: © 2026 Michael Graf
 artifactName: Marp-Editor-${version}-${os}-${arch}.${ext}
 directories:
   output: release
@@ -8,6 +9,7 @@ files:
   - out/**
   - resources/**
   - package.json
+  - LICENSE
 # Chromium brings a language file for every locale; the interface only needs these.
 electronLanguages: [de, en, en-US]
 fileAssociations:

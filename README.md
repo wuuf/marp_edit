@@ -67,3 +67,7 @@ git commit -am "Version 0.2.0" && git push
 Sobald auf `main` eine Versionsnummer steht, zu der es noch kein Release gibt, baut GitHub Actions die Installer, testet die fertige App auf macOS und Windows und veröffentlicht das Release. Schlägt ein Test fehl, erscheint keines.
 
 Die Installer sind nicht mit einem Entwicklerzertifikat signiert, daher warnen macOS und Windows beim ersten Start.
+
+## Lizenz
+
+Ein Vibe-Coding-Projekt von Michael Graf, © 2026, unter der [Apache-2.0-Lizenz](LICENSE).

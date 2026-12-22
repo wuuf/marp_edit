@@ -50,7 +50,7 @@
     "vitest": "^5.1.2"
   },
   "author": {
-    "name": "Marp Editor"
+    "name": "Michael Graf"
   },
   "scripts": {
     "fonts": "node scripts/copy-fonts.mjs",
@@ -69,5 +69,6 @@
     "type": "git",
     "url": "https://github.com/wuuf/marp_edit.git"
   },
-  "desktopName": "marp-editor.desktop"
+  "desktopName": "marp-editor.desktop",
+  "license": "Apache-2.0"
 }

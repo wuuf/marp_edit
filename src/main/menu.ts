@@ -96,7 +96,9 @@ export const buildMenu = (getWindow: () => BrowserWindow | null, openPath: (path
         { role: 'minimize', label: 'Minimieren' },
         ...(mac ? [{ role: 'front', label: 'Alle nach vorne bringen' } as MenuItemConstructorOptions] : [])
       ]
-    }
+    },
+    // On macOS this entry is in the app menu.
+    ...(mac ? [] : [{ label: 'Hilfe', submenu: [{ role: 'about', label: `Über ${app.name}` }] } as MenuItemConstructorOptions])
   ]
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))
 }

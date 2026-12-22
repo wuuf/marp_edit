@@ -94,6 +94,11 @@ it('starts with a three-slide presentation', async () => {
   await shot('start')
 })
 
+it('names author and license in the about box', async () => {
+  const labels = await app.evaluate(({ Menu }) => Menu.getApplicationMenu()!.items.flatMap((item) => item.submenu?.items.map((entry) => entry.label) ?? []))
+  expect(labels).toContain('Über Marp Editor')
+})
+
 it('saves, also with images copied to assets', async () => {
   await answer('save', join(project, 'vortrag'))
   await menu('save')

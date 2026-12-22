@@ -79,7 +79,13 @@ beforeAll(async () => {
 })
 afterAll(async () => {
   await app?.evaluate(({ app }) => app.exit()).catch(() => {})
-  rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 })
+  await app?.close().catch(() => {})
+  try {
+    rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 })
+  } catch (error) {
+    // Windows may keep files of a finished app locked for a while. A leftover temp folder is no test failure.
+    console.warn('Temporärer Ordner bleibt liegen:', error)
+  }
 })
 
 it('starts with a three-slide presentation', async () => {

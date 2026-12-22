@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PDFDict, PDFDocument, PDFName } from 'pdf-lib'
 import { _electron, type ElectronApplication, type FrameLocator, type Page } from 'playwright-core'
+import { toPosix } from '../../src/shared/paths'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 
 const root = join(import.meta.dirname, '../..')
@@ -19,7 +20,9 @@ let preview: FrameLocator
 
 const launch = async (...args: string[]) => {
   app = await _electron.launch({
-    args: [root, ...(process.platform === 'linux' ? ['--no-sandbox'] : []), ...args],
+    // Set MARP_EDITOR_APP to test a packaged app instead of the build in out/.
+    ...(process.env.MARP_EDITOR_APP ? { executablePath: process.env.MARP_EDITOR_APP } : {}),
+    args: [...(process.env.MARP_EDITOR_APP ? [] : [root]), ...(process.platform === 'linux' ? ['--no-sandbox'] : []), ...args],
     env: { ...process.env, NODE_OPTIONS: '', MARP_EDITOR_USER_DATA: join(work, 'data') } as Record<string, string>
   })
   page = await app.firstWindow()
@@ -240,7 +243,7 @@ it('presents with a presenter view', async () => {
 })
 
 it('shows plain Markdown as a document and keeps line endings', async () => {
-  await app.evaluate(({ BrowserWindow }, path) => BrowserWindow.getAllWindows()[0].webContents.send('open-files', [path]), join(project, 'notiz.md'))
+  await app.evaluate(({ BrowserWindow }, path) => BrowserWindow.getAllWindows()[0].webContents.send('open-files', [path]), toPosix(join(project, 'notiz.md')))
   await until(async () => (await preview.locator('main.document h1').innerText().catch(() => '')) === 'Notiz', 'document preview')
   await page.locator('.cm-content').press('ControlOrMeta+End')
   await page.keyboard.type('mehr')

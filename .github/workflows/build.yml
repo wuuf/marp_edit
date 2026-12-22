@@ -29,7 +29,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
+        include:
+          - os: macos-latest
+            app: release/mac-arm64/Marp Editor.app/Contents/MacOS/Marp Editor
+          - os: windows-latest
+            app: release/win-unpacked/Marp Editor.exe
+          - os: ubuntu-latest
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -37,6 +42,12 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm run dist
+      # Linux is already covered by the test job.
+      - name: Fertige App testen
+        if: matrix.app
+        run: npx vitest run tests/e2e
+        env:
+          MARP_EDITOR_APP: ${{ github.workspace }}/${{ matrix.app }}
       - uses: actions/upload-artifact@v4
         with:
           name: installer-${{ matrix.os }}

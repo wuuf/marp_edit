@@ -451,18 +451,23 @@ it('stays responsive with 80 slides', async () => {
   await setText('---\nmarp: true\n---\n' + Array.from({ length: 80 }, (_, i) => `\n# Folie ${i + 1}\n\n<div class="box">\n\n- Punkt $x^${i}$\n\n\`\`\`js\nconst a = ${i}\n\`\`\`\n\n</div>\n`).join('\n---\n'))
   await until(async () => (await preview.locator('.slide').count()) === 80, '80 slides')
   await page.locator('.cm-content').press('ControlOrMeta+End')
-  const longest = await page.evaluate(async () => {
+  const delays = await page.evaluate(async () => {
     const view = (document.querySelector('.cm-content') as unknown as { cmTile: { view: { dispatch(spec: object): void; state: { doc: { length: number } } } } }).cmTile.view
-    let worst = 0
+    const all: { work: number; frame: number }[] = []
     for (let i = 0; i < 60; i++) {
       const start = performance.now()
       view.dispatch({ changes: { from: view.state.doc.length, insert: 'x' } })
+      const work = performance.now() - start
       await new Promise((resolve) => requestAnimationFrame(resolve))
-      worst = Math.max(worst, performance.now() - start)
+      all.push({ work, frame: performance.now() - start })
       await new Promise((resolve) => setTimeout(resolve, 20))
     }
-    return worst
+    return all
   })
-  console.info(`Längste Verzögerung beim Tippen: ${longest.toFixed(0)} ms`)
-  expect(longest).toBeLessThan(150)
+  const sorted = (key: 'work' | 'frame') => delays.map((delay) => delay[key]).sort((a, b) => a - b)
+  const [work, frame] = [sorted('work'), sorted('frame')]
+  console.info(`Verzögerung beim Tippen: üblich ${frame[30].toFixed(0)} ms, 95 % unter ${frame[56].toFixed(0)} ms, höchstens ${frame[59].toFixed(0)} ms; eigene Arbeit üblich ${work[30].toFixed(1)} ms, höchstens ${work[59].toFixed(1)} ms`)
+  // Not the single worst one: a virtual machine without a graphics card pauses now and then on its own.
+  expect(frame[30]).toBeLessThan(50)
+  expect(frame[56]).toBeLessThan(150)
 })

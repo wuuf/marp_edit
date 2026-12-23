@@ -7,6 +7,8 @@ import { basename, dirname, encodePath, extension, fileUrl, IMAGE_EXTENSIONS, MA
 import { createExtensions, showCompactHtml } from './editor'
 import { platform } from './platform'
 import { renderInWorker } from './renderer'
+import { diagramButtons } from './diagram-button'
+import { findMermaidBlocks, replaceBlock, type MermaidBlock } from './mermaid'
 import * as marp from './slides'
 
 export class Tab {
@@ -50,6 +52,8 @@ class App {
   toasts = $state<{ id: number; text: string; action?: { label: string; run: () => void } }[]>([])
   exportOpen = $state(false)
   exporting = $state(false)
+  /** The diagram that is open in the graphical editor; without a block it is a new one. */
+  diagram = $state.raw<{ code: string; block: MermaidBlock | null } | null>(null)
   mac = $state(false)
   dark = $state(matchMedia('(prefers-color-scheme: dark)').matches)
   /** Slide the preview should bring into view, set when the change did not come from the preview itself. */
@@ -145,7 +149,7 @@ class App {
       if (update.docChanged) this.changed(tab)
       if (update.docChanged || update.selectionSet) this.followCursor(tab, update.docChanged)
     })
-    tab.state = EditorState.create({ doc: content, extensions: createExtensions([listener, EditorView.domEventHandlers({
+    tab.state = EditorState.create({ doc: content, extensions: createExtensions([listener, diagramButtons((line) => this.editBlock(line)), EditorView.domEventHandlers({
       scroll: () => this.editorScrolled(),
       paste: (event) => this.dropImages(event.clipboardData, null, event),
       drop: (event, view) => this.dropImages(event.dataTransfer, view.posAtCoords({ x: event.clientX, y: event.clientY }), event)
@@ -179,12 +183,19 @@ class App {
     }
   }
 
-  newFile(content = marp.STARTER): void {
+  newFile(content = marp.STARTER, cursor = 0): void {
     const tab = this.createTab(content)
+    tab.state = tab.state.update({ selection: { anchor: cursor } }).state
     tab.name = `Unbenannt${++this.untitled > 1 ? ` ${this.untitled}` : ''}.md`
     this.tabs.push(tab)
     this.activate(this.tabs.at(-1)!)
     this.view?.focus()
+  }
+
+  startWithDiagram(): void {
+    const text = '---\nmarp: true\n---\n\n# Mein Diagramm\n\n'
+    this.newFile(text, text.length)
+    this.openDiagram()
   }
 
   async openPaths(paths: string[]): Promise<void> {
@@ -466,7 +477,8 @@ class App {
   insert(name: marp.SnippetName): void {
     this.insertSnippet(marp.SNIPPETS[name])
   }
-  private insertSnippet(snippet: string, at?: number): void {
+  /** Taken literally, `text` may contain anything; as a snippet it has placeholders. */
+  private insertSnippet(snippet: string, at?: number, literal = false): void {
     const { view } = this
     if (!view) return
     const range = at === undefined ? view.state.selection.main : EditorSelection.cursor(at)
@@ -475,7 +487,11 @@ class App {
     const from = Math.max(range.from, matter?.end ?? 0)
     const to = Math.max(range.to, from)
     const text = view.state.doc.toString()
-    const ready = marp.prepareSnippet(snippet, text.slice(matter?.end ?? 0, from), text.slice(to))
+    const ready = marp.prepareSnippet(literal ? '' : snippet, text.slice(matter?.end ?? 0, from), text.slice(to))
+    if (literal) {
+      ready.text = ready.text.slice(0, ready.from) + snippet + ready.text.slice(ready.from)
+      ready.from = ready.to = ready.from + snippet.length
+    }
     view.dispatch({
       changes: { from, to, insert: ready.text },
       selection: { anchor: from + ready.from, head: from + ready.to },
@@ -496,6 +512,48 @@ class App {
     if (!range) return this.insert(name)
     const end = range.body + tab.text.slice(range.body, range.to).trimEnd().length
     this.insertSnippet(marp.SNIPPETS[name], end)
+  }
+
+  // ---- Diagrams ----------------------------------------------------------
+
+  /** Opens the diagram the cursor is in, or a new one. */
+  openDiagram(): void {
+    if (!this.view || !this.current) return
+    const head = this.view.state.selection.main.head
+    const block = findMermaidBlocks(this.current.text).find((entry) => head >= this.view!.state.doc.line(entry.line + 1).from && head <= entry.to + 4)
+    this.diagram = { code: block?.code ?? '', block: block ?? null }
+  }
+  private editBlock(line: number): void {
+    const block = findMermaidBlocks(this.current?.text ?? '').find((entry) => entry.line === line)
+    if (block) this.diagram = { code: block.code, block }
+  }
+  /** `index` counts the diagrams in the preview. */
+  editDiagram(index: number): void {
+    const line = this.current?.render?.diagramLines[index]
+    if (line !== undefined) this.editBlock(line)
+  }
+  closeDiagram(code: string | null): void {
+    const { diagram, view, current: tab } = this
+    this.diagram = null
+    if (!diagram || !view || !tab) return
+    if (code !== null && code !== diagram.code) {
+      const { block } = diagram
+      if (!block) {
+        const { main } = view.state.selection
+        const line = view.state.doc.lineAt(main.head)
+        // Never in the middle of a line.
+        this.insertSnippet(`\`\`\`mermaid\n${code}\n\`\`\`\n`, line.text.trim() ? line.to : undefined, true)
+      } else {
+        // The file may have been reloaded meanwhile.
+        const same = findMermaidBlocks(tab.text).find((entry) => entry.from === block.from && entry.code === block.code)
+        if (same) view.dispatch({ changes: replaceBlock(same, code), userEvent: 'input' })
+        else {
+          navigator.clipboard.writeText(code).catch(() => {})
+          this.toast('Das Dokument hat sich inzwischen geändert. Das Diagramm liegt in der Zwischenablage.')
+        }
+      }
+    }
+    view.focus()
   }
 
   setDirective(key: string, value: marp.DirectiveValue | null): void {
@@ -633,6 +691,8 @@ class App {
   }
 
   run(command: MenuCommand): void {
+    // The document must not change below an open diagram.
+    if (this.diagram && !/^(appearance|palette|font)-/.test(command)) return
     const { settings, view } = this
     const cycle = (step: number) => this.tabs.length && this.activate(this.tabs[(this.tabs.indexOf(this.current!) + step + this.tabs.length) % this.tabs.length])
     const actions: Record<MenuCommand, () => unknown> = {
@@ -667,6 +727,12 @@ class App {
       'appearance-system': () => this.update({ appearance: 'system' }),
       'appearance-light': () => this.update({ appearance: 'light' }),
       'appearance-dark': () => this.update({ appearance: 'dark' }),
+      diagram: () => this.openDiagram(),
+      'palette-lagune': () => this.update({ palette: 'lagune' }),
+      'palette-koralle': () => this.update({ palette: 'koralle' }),
+      'palette-beere': () => this.update({ palette: 'beere' }),
+      'palette-flieder': () => this.update({ palette: 'flieder' }),
+      'palette-wiese': () => this.update({ palette: 'wiese' }),
       'toggle-html': () => {
         this.update({ compactHtml: !settings.compactHtml })
         const change = showCompactHtml(this.settings.compactHtml)

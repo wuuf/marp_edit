@@ -9,6 +9,7 @@ const file = (name: string) => join(app.getPath('userData'), name)
 
 const defaults: Settings = {
   appearance: 'system',
+  palette: 'lagune',
   fontSize: 14,
   autoSave: false,
   compactHtml: true,

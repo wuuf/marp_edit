@@ -4,6 +4,7 @@ import hljs from 'highlight.js/lib/common'
 import katex from 'katex'
 import type { RenderResult } from '../../../shared/types'
 import { FONT_ORIGIN } from '../../../shared/paths'
+import { insertDiagrams, placeholder } from './diagram'
 import { findFrontmatter, isMarp } from './slides'
 import documentCss from './document.css?raw'
 
@@ -30,6 +31,19 @@ let marp: Marp
 let themeKey: string | null = null
 let themeError: string | undefined
 let lines: number[] = []
+let diagrams: number[] = []
+
+type Markdown = InstanceType<typeof MarkdownIt>
+type Fence = NonNullable<Markdown['renderer']['rules']['fence']>
+/** Draws ```mermaid blocks as diagrams and notes where they stand. */
+const useMermaid = (markdown: { renderer: { rules: { fence?: Fence } } }) => {
+  const original = markdown.renderer.rules.fence!
+  markdown.renderer.rules.fence = (tokens, i, ...rest) => {
+    if (!/^mermaid(\s|$)/i.test(tokens[i].info.trim())) return original(tokens, i, ...rest)
+    diagrams.push(tokens[i].map?.[0] ?? 0)
+    return placeholder(tokens[i].content.trimEnd())
+  }
+}
 
 const setup = (themes: string[]): void => {
   const key = JSON.stringify(themes)
@@ -42,6 +56,7 @@ const setup = (themes: string[]): void => {
     emoji: { shortcode: true, unicode: false },
     math: { lib: 'mathjax', katexFontPath: `${FONT_ORIGIN}/` }
   })
+  useMermaid(marp.markdown as unknown as Markdown)
   marp.markdown.core.ruler.push('collect_slide_lines', (state: { tokens: Token[] }) => {
     let next = 0
     lines = []
@@ -66,6 +81,7 @@ const md = new MarkdownIt({
   linkify: true,
   highlight: (code, lang) => (hljs.getLanguage(lang) ? hljs.highlight(code, { language: lang, ignoreIllegals: true }).value : '')
 })
+useMermaid(md)
 md.inline.ruler.after('escape', 'math', (state, silent) => {
   const match = /^(?:(\$\$)((?:\\.|[^$\\])+)\$\$|(\$)(?!\s)((?:\\.|[^$\\])+?)(?<!\s)\$(?!\d))/.exec(state.src.slice(state.pos))
   if (!match) return false
@@ -103,12 +119,14 @@ md.core.ruler.push('source_lines', (state) => {
   for (const token of state.tokens) if (token.map && token.level === 0 && token.nesting >= 0) token.attrSet('data-line', String(token.map[0]))
 })
 
-export const render = (text: string, themes: string[]): RenderResult => {
+/** Converts a text at once. Diagrams are still placeholders. */
+export const convert = (text: string, themes: string[]): RenderResult => {
+  diagrams = []
   if (!isMarp(text)) {
     const matter = findFrontmatter(text)
     // Blank lines in place of the front matter keep line numbers right.
     const body = matter ? '\n'.repeat(text.slice(0, matter.end).split('\n').length - 1) + text.slice(matter.end) : text
-    return { mode: 'document', html: [md.render(body)], css: documentCss, notes: [], lines: [0], themes: [], width: 794, height: 1123 }
+    return { mode: 'document', html: [md.render(body)], css: documentCss, notes: [], lines: [0], diagramLines: diagrams, themes: [], width: 794, height: 1123 }
   }
   setup(themes)
   const result = marp.render(text, { htmlAsArray: true })
@@ -119,9 +137,16 @@ export const render = (text: string, themes: string[]): RenderResult => {
     css: useBundledFonts(result.css),
     notes: result.comments.map((comments) => comments.join('\n\n')),
     lines: [...lines],
+    diagramLines: diagrams,
     themes: [...marp.themeSet.themes()].map((theme) => theme.name),
     width: Number(size?.[1] ?? 1280),
     height: Number(size?.[2] ?? 720),
     error: themeError
   }
+}
+
+export const render = async (text: string, themes: string[]): Promise<RenderResult> => {
+  const result = convert(text, themes)
+  const height = result.mode === 'slides' ? result.height : null
+  return { ...result, html: await Promise.all(result.html.map((part) => insertDiagrams(part, height))) }
 }

@@ -14,9 +14,10 @@
     line?: number
     step?: { index: number; step: number }
     dark?: boolean
+    palette?: string
     onmessage?: (message: FromFrame) => void
   }
-  let { mode, render, base, title, active = 0, reveal, line, step, dark = false, onmessage }: Props = $props()
+  let { mode, render, base, title, active = 0, reveal, line, step, dark = false, palette, onmessage }: Props = $props()
 
   let frame: HTMLIFrameElement
   let ready = $state(false)
@@ -34,7 +35,11 @@
   })
 
   $effect(() => {
-    if (ready) post({ type: 'dark', dark })
+    // The palette belongs to the page around the frame, so its colours are passed on as they come out.
+    void palette
+    if (!ready) return
+    const { backgroundColor: back, color: mark, borderTopColor: label } = getComputedStyle(frame)
+    post({ type: 'look', dark, back, mark, label })
   })
   $effect(() => {
     if (ready && render) post({ type: 'content', mode, document: render.mode === 'document', css: render.css, html: render.html, base, ratio: render.width / render.height })
@@ -56,5 +61,5 @@
 <iframe bind:this={frame} {title} src="./frame.html" sandbox="allow-scripts"></iframe>
 
 <style>
-  iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
+  iframe { display: block; width: 100%; height: 100%; border: 0 solid var(--muted); color: var(--accent); background: var(--back, var(--surface)); }
 </style>

@@ -10,6 +10,8 @@ Ein Markdown-Editor für den Desktop, der aus Text sofort [Marp](https://marp.ap
 - HTML-Tags erscheinen im Editor als kurze Etiketten mit eingerückten Bereichen; den vollen Code zeigt die Zeile mit dem Cursor (*Darstellung > HTML-Tags kompakt*)
 - Live-Vorschau, die dem Cursor und dem Scrollen folgt, dazu eine Folienübersicht zum Springen und Umordnen
 - Design-Panel für Theme, Foliengröße, Seitenzahlen, Kopf- und Fußzeile, Farben und Hintergrundbilder, für alle Folien oder nur eine
+- [Mermaid](https://mermaid.js.org)-Diagramme in Folien und Dokumenten. Flussdiagramme bearbeitest du als Bild: Kästen anhängen, verbinden, umformen, färben und gruppieren. In allen anderen Diagrammarten lassen sich Texte direkt im Bild ändern, den Rest zeigt der Code daneben
+- Fünf Farbwelten, hell und dunkel
 - Bilder per Drag & Drop oder aus der Zwischenablage; sie landen im Ordner `assets` neben dem Dokument
 - Export nach PDF (auch mit Notizen), PowerPoint, HTML, PNG und JPEG
 - Vollbild-Präsentation und Referentenansicht mit nächster Folie, Timer und Notizen

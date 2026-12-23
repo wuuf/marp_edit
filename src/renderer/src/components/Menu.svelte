@@ -32,7 +32,7 @@
 </menu>
 
 <style>
-  menu { position: fixed; inset: auto; top: anchor(bottom); left: anchor(left); position-try-fallbacks: flip-inline; margin: 4px 0 0; padding: 4px; min-width: 190px; list-style: none; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 24px #0003; }
-  menu button { width: 100%; justify-content: space-between; gap: 24px; }
+  menu { position: fixed; inset: auto; top: anchor(bottom); left: anchor(left); position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline; margin: 8px 0; padding: 6px; min-width: 200px; list-style: none; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-high); }
+  menu button { width: 100%; padding: 8px 12px; justify-content: space-between; gap: 24px; }
   kbd { font: inherit; color: var(--faint); }
 </style>

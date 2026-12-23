@@ -30,15 +30,15 @@
   const COLORS = [['backgroundColor', 'Hintergrundfarbe', '#ffffff'], ['color', 'Textfarbe', '#222222']] as const
 </script>
 
-<aside aria-label="Marp-Einstellungen">
-  <header><strong>Marp-Einstellungen</strong><button title="Schließen" aria-label="Schließen" onclick={() => app.update({ panel: false })}><X size={15} /></button></header>
+<aside class="card" aria-label="Marp-Einstellungen">
+  <header><strong>Design</strong><button title="Schließen" aria-label="Schließen" onclick={() => app.update({ panel: false })}><X size={15} /></button></header>
   {#if !tab}
     <p>Kein Dokument geöffnet.</p>
   {:else if !marp}
     <p>Dieses Dokument ist noch keine Präsentation.</p>
     <button class="primary" onclick={() => app.makeMarp()}>In Präsentation umwandeln</button>
   {:else}
-    <div class="scope" role="radiogroup" aria-label="Geltungsbereich">
+    <div class="segments" role="radiogroup" aria-label="Geltungsbereich">
       <button role="radio" aria-checked={scope === 'all'} class={{ on: scope === 'all' }} onclick={() => (scope = 'all')}>Alle Folien</button>
       <button role="radio" aria-checked={scope === 'slide'} class={{ on: scope === 'slide' }} onclick={() => (scope = 'slide')}>Nur Folie {tab.slide + 1}</button>
     </div>
@@ -95,16 +95,13 @@
 </aside>
 
 <style>
-  aside { width: 250px; flex: none; overflow: auto; padding: 8px 14px 20px; border-left: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; }
-  header { display: flex; justify-content: space-between; align-items: center; margin-right: -8px; }
+  aside { width: 264px; flex: none; overflow: auto; margin-left: 10px; padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-right: -8px; font-size: 16px; }
   p { margin: 0; color: var(--muted); }
-  label, .field { display: flex; flex-direction: column; gap: 4px; color: var(--muted); }
+  label, .field { display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-weight: 650; }
   label :global(input), label select { color: var(--text); }
   .check { flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
   .line { display: flex; gap: 6px; align-items: center; color: var(--text); }
-  .line input[type='color'] { flex: none; width: 34px; height: 28px; padding: 2px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
-  .outline { border: 1px solid var(--border); background: var(--surface); }
-  .scope { display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--hover); }
-  .scope button { flex: 1; justify-content: center; }
-  .scope .on { background: var(--surface); }
+  .line input[type='color'] { flex: none; width: 36px; height: 32px; padding: 3px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--surface); }
+  .outline { border: 1.5px solid var(--border); background: var(--surface); }
 </style>

@@ -5,7 +5,7 @@ export type ToFrame =
   | { type: 'active'; index: number; scroll: boolean }
   | { type: 'line'; line: number }
   | { type: 'step'; index: number; step: number }
-  | { type: 'dark'; dark: boolean }
+  | { type: 'look'; dark: boolean; back: string; mark: string; label: string }
 
 export type FromFrame =
   | { type: 'ready' }
@@ -13,5 +13,6 @@ export type FromFrame =
   | { type: 'visible'; index: number }
   | { type: 'move'; from: number; to: number }
   | { type: 'link'; href: string }
+  | { type: 'diagram'; index: number }
   | { type: 'click'; left: boolean }
   | { type: 'key'; key: string }

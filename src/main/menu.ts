@@ -1,6 +1,6 @@
 import { app, Menu, type BrowserWindow, type MenuItemConstructorOptions } from 'electron'
 import { basename } from 'node:path'
-import type { MenuCommand } from '../shared/types'
+import { PALETTES, type MenuCommand, type Palette } from '../shared/types'
 import { settings } from './store'
 import { openExternal, REPOSITORY } from './windows'
 
@@ -58,7 +58,8 @@ export const buildMenu = (getWindow: () => BrowserWindow | null, openPath: (path
         item('Neue Folie', 'new-slide', 'CmdOrCtrl+Enter'),
         item('Zwei Spalten', 'columns', 'CmdOrCtrl+Alt+2'),
         item('Sprechernotiz', 'note', 'CmdOrCtrl+Alt+N'),
-        item('Bild …', 'image', 'CmdOrCtrl+Alt+I')
+        item('Bild …', 'image', 'CmdOrCtrl+Alt+I'),
+        item('Diagramm …', 'diagram', 'CmdOrCtrl+Alt+D')
       ]
     },
     {
@@ -79,6 +80,11 @@ export const buildMenu = (getWindow: () => BrowserWindow | null, openPath: (path
           label: 'Erscheinungsbild',
           submenu: ([['Wie System', 'system'], ['Hell', 'light'], ['Dunkel', 'dark']] as const).map(([label, value]) =>
             item(label, `appearance-${value}`, undefined, { type: 'radio', checked: settings.appearance === value }))
+        },
+        {
+          label: 'Farbwelt',
+          submenu: (Object.keys(PALETTES) as Palette[]).map((name) =>
+            item(PALETTES[name], `palette-${name}`, undefined, { type: 'radio', checked: settings.palette === name }))
         },
         line,
         { role: 'togglefullscreen', label: 'Vollbild' },

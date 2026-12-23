@@ -9,6 +9,8 @@ export interface RenderResult {
   notes: string[]
   /** Zero-based source line on which each slide starts. */
   lines: number[]
+  /** Zero-based source line of each Mermaid diagram, in the order they appear. */
+  diagramLines: number[]
   themes: string[]
   width: number
   height: number
@@ -43,8 +45,13 @@ export interface FileNode {
   children?: FileNode[]
 }
 
+export const PALETTES = { lagune: 'Lagune', koralle: 'Koralle', beere: 'Beere', flieder: 'Flieder', wiese: 'Wiese' } as const
+export type Palette = keyof typeof PALETTES
+
 export interface Settings {
   appearance: 'system' | 'light' | 'dark'
+  /** Colours of the interface. */
+  palette: Palette
   fontSize: number
   autoSave: boolean
   /** Shows HTML tags in the editor as short labels. */
@@ -124,4 +131,4 @@ export type MenuCommand =
   | 'font-bigger' | 'font-smaller' | 'font-reset'
   | 'new-slide' | 'columns' | 'note' | 'image'
   | 'export' | 'present' | 'present-notes' | 'add-theme'
-  | 'appearance-system' | 'appearance-light' | 'appearance-dark' | 'toggle-autosave' | 'toggle-html'
+  | 'appearance-system' | 'appearance-light' | 'appearance-dark' | 'toggle-autosave' | 'toggle-html' | 'diagram' | `palette-${Palette}`

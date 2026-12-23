@@ -96,7 +96,7 @@ const registerIpc = (): void => {
     if (patch.workspace !== undefined) setWorkspace(patch.workspace)
     updateSettings(patch)
     if (patch.appearance) nativeTheme.themeSource = patch.appearance
-    if (patch.appearance || patch.recent || patch.autoSave !== undefined || patch.compactHtml !== undefined) buildMenu(() => editor, openPath)
+    if (patch.appearance || patch.palette || patch.recent || patch.autoSave !== undefined || patch.compactHtml !== undefined) buildMenu(() => editor, openPath)
   })
   ipcMain.handle('session:save', (_event, session: Session) => saveSession(session))
   ipcMain.on('close-confirmed', async () => {

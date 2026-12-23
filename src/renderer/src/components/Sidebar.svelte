@@ -27,16 +27,16 @@
 </script>
 
 <aside>
-  <div class="switch" role="tablist">
+  <div class="switch"><div class="segments" role="tablist">
     <button role="tab" aria-selected={slides} class={{ on: slides }} onclick={() => app.update({ sidebar: 'slides' })}>Folien</button>
     <button role="tab" aria-selected={!slides} class={{ on: !slides }} onclick={() => app.update({ sidebar: 'files' })}>Dateien</button>
-  </div>
+  </div></div>
 
   {#if slides}
     <div class="fill">
       {#if tab?.render?.mode === 'slides'}
         <SlideFrame
-          title="Folienübersicht" mode="thumbs" render={tab.render} base={app.frameBase(tab)} active={tab.slide} reveal={app.reveal} dark={app.dark}
+          title="Folienübersicht" mode="thumbs" render={tab.render} base={app.frameBase(tab)} active={tab.slide} reveal={app.reveal} dark={app.dark} palette={app.settings.palette}
           onmessage={(message) => {
             if (message.type === 'select') app.goToSlide(message.index)
             if (message.type === 'move') app.moveSlide(message.from, message.to)
@@ -78,9 +78,8 @@
 </aside>
 
 <style>
-  aside { display: flex; flex-direction: column; height: 100%; min-width: 0; background: var(--chrome); }
-  .switch { display: flex; gap: 4px; padding: 6px 8px; border-bottom: 1px solid var(--border); }
-  .switch button { flex: 1; justify-content: center; }
+  aside { display: flex; flex-direction: column; height: 100%; min-width: 0; }
+  .switch { padding: 8px 8px 6px; }
   .fill { flex: 1; min-height: 0; }
   .scroll { overflow: auto; padding-bottom: 16px; }
   .folder { display: flex; align-items: center; justify-content: space-between; padding: 10px 6px 4px 12px; }
@@ -89,7 +88,7 @@
   .center { margin: 6px 14px; }
   ul { list-style: none; margin: 0; padding: 2px 12px; }
   li { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
-  li img { width: 28px; height: 20px; object-fit: cover; border-radius: 3px; border: 1px solid var(--border); }
+  li img { width: 28px; height: 20px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
   li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .missing { color: var(--danger); }
 </style>

@@ -11,6 +11,7 @@
 .document table { border-collapse: collapse; margin: 1em 0; } .document th, .document td { border: 1px solid #8886; padding: .4em .75em; }
 .document hr { border: 0; border-top: 1px solid #8886; margin: 2em 0; }
 .document .task { list-style: none; } .document .task input { margin: 0 .5em 0 -1.4em; }
+.dark .document .diagram img { background: #fff; padding: 12px; border-radius: 10px; }
 .document math[display='block'] { margin: 1em 0; }
 .hljs-comment, .hljs-quote { color: #6a737d; } .hljs-keyword, .hljs-selector-tag, .hljs-literal { color: #c02b3c; } .hljs-string, .hljs-attr { color: #0a5a9c; }
 .hljs-number, .hljs-built_in { color: #a04a00; } .hljs-title, .hljs-name { color: #6639ba; }

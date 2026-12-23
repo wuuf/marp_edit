@@ -7,18 +7,20 @@ import type { FrameMode, FromFrame, ToFrame } from './lib/frame-protocol'
 
 const BASE_CSS = `
 html, body { margin: 0; height: 100%; }
-html { scrollbar-color: #8889 transparent; }
-body { background: var(--back); --back: #eceef1; --line: #0002; --mark: #0a7d74; --label: #5b626b; overflow-anchor: none; }
-.dark body { --back: #15171a; --line: #fff2; --mark: #41c4b7; --label: #9aa2ac; }
+html { scrollbar-width: thin; scrollbar-color: #8889 transparent; }
+body { background: var(--back); --line: #0002; overflow-anchor: none; }
+.dark body { --line: #fff2; }
+.preview .diagram, .document .diagram { cursor: pointer; border-radius: 8px; }
+.preview .diagram:hover, .document .diagram:hover { outline: 3px solid var(--mark); outline-offset: 6px; }
 body.document-mode { background: #fff; } .dark body.document-mode { background: #1b1d21; }
 .slide { position: relative; content-visibility: auto; }
 .slide > .marpit, .slide svg[data-marpit-svg] { display: block; width: 100%; height: 100%; }
-.preview .slide { width: min(calc(100% - 32px), 1100px); aspect-ratio: var(--ratio); margin: 16px auto; box-shadow: 0 0 0 1px var(--line), 0 2px 10px #0002; cursor: pointer; }
-.preview .slide.active { box-shadow: 0 0 0 2px var(--mark), 0 2px 10px #0002; }
-.thumbs .slide { box-sizing: border-box; margin: 10px 14px 10px 32px; aspect-ratio: var(--ratio); box-shadow: 0 0 0 1px var(--line); cursor: pointer; content-visibility: visible; }
-.thumbs .slide > .marpit { pointer-events: none; content-visibility: auto; }
-.thumbs .slide::before { content: attr(data-number); position: absolute; right: calc(100% + 8px); top: 0; font: 11px system-ui, sans-serif; color: var(--label); }
-.thumbs .slide.active { box-shadow: 0 0 0 2px var(--mark); }
+.preview .slide { width: min(calc(100% - 32px), 1100px); aspect-ratio: var(--ratio); margin: 16px auto; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 4px 16px #0002; cursor: pointer; }
+.preview .slide.active { box-shadow: 0 0 0 3px var(--mark), 0 6px 20px #0003; }
+.thumbs .slide { box-sizing: border-box; margin: 10px 14px 10px 32px; aspect-ratio: var(--ratio); border-radius: 7px; box-shadow: 0 0 0 1px var(--line), 0 2px 6px #0001; cursor: pointer; content-visibility: visible; }
+.thumbs .slide > .marpit { border-radius: 7px; overflow: hidden; pointer-events: none; content-visibility: auto; }
+.thumbs .slide::before { content: attr(data-number); position: absolute; right: calc(100% + 8px); top: 0; font: 600 11px system-ui, sans-serif; color: var(--label); }
+.thumbs .slide.active { box-shadow: 0 0 0 3px var(--mark); }
 .thumbs .slide.dragging { opacity: .4; }
 .thumbs .slide.before::after, .thumbs .slide.after::after { content: ''; position: absolute; left: 0; right: 0; height: 3px; border-radius: 2px; background: var(--mark); }
 .thumbs .slide.before::after { top: -7px; } .thumbs .slide.after::after { bottom: -7px; }
@@ -128,8 +130,9 @@ addEventListener('message', (event: MessageEvent<ToFrame>) => {
         element.style.visibility = Number(element.dataset.marpitFragment) > message.step ? 'hidden' : ''
       })
       break
-    case 'dark':
+    case 'look':
       document.documentElement.classList.toggle('dark', message.dark)
+      for (const name of ['back', 'mark', 'label'] as const) document.documentElement.style.setProperty(`--${name}`, message[name])
   }
 })
 
@@ -165,6 +168,14 @@ addEventListener('click', (event) => {
   if (mode === 'single') return send({ type: 'click', left: event.clientX < innerWidth / 3 })
   const index = indexOf(event.target)
   if (index >= 0) send({ type: 'select', index })
+})
+// The first click can scroll the slide, so the second one may land somewhere else.
+let pressed: Element | null = null
+addEventListener('mousedown', (event) => {
+  if (event.detail < 2) pressed = (event.target as Element).closest('.diagram')
+})
+addEventListener('dblclick', () => {
+  if (mode === 'preview' && pressed) send({ type: 'diagram', index: [...document.querySelectorAll('.diagram')].indexOf(pressed) })
 })
 addEventListener('submit', (event) => event.preventDefault())
 addEventListener('keydown', (event) => {

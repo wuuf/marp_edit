@@ -1,39 +1,64 @@
+@import '@fontsource-variable/nunito/wght.css';
+
+/* Everything is derived from one hue per palette. Tools have hues of their own, see .tint. */
 :root {
   color-scheme: light dark;
-  --ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --h: 186; --h2: 95; --chroma: .115;
+  --ui: 'Nunito Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, 'Liberation Mono', monospace;
-  --surface: light-dark(#ffffff, #1b1d21);
-  --chrome: light-dark(#f4f5f7, #23262b);
-  --hover: light-dark(#e6e9ed, #31353c);
-  --border: light-dark(#dadee3, #343941);
-  --text: light-dark(#1f2429, #dfe2e7);
-  --muted: light-dark(#59616b, #9aa2ac);
-  --faint: light-dark(#939ba5, #666e79);
-  --accent: light-dark(#0a7d74, #41c4b7);
-  --on-accent: light-dark(#ffffff, #0c1f1d);
-  --danger: light-dark(#b3261e, #ff9a92);
-  --line-active: light-dark(#0a7d740a, #41c4b70d);
-  --selection: light-dark(#bfe3df, #24504c);
-  --selection-soft: light-dark(#dff1ef, #223b39);
-  --syn-heading: light-dark(#7a3ea8, #d0a5f5);
+  --surface: light-dark(#ffffff, oklch(.262 .014 var(--h)));
+  --chrome: light-dark(oklch(.948 .026 var(--h)), oklch(.205 .018 var(--h)));
+  --chrome-2: light-dark(oklch(.965 .032 var(--h2)), oklch(.225 .026 var(--h2)));
+  --soft: light-dark(oklch(.975 .012 var(--h)), oklch(.3 .018 var(--h)));
+  --hover: light-dark(oklch(.94 .03 var(--h)), oklch(.345 .03 var(--h)));
+  --border: light-dark(oklch(.9 .022 var(--h)), oklch(.38 .025 var(--h)));
+  --text: light-dark(oklch(.29 .025 var(--h)), oklch(.93 .01 var(--h)));
+  --muted: light-dark(oklch(.49 .03 var(--h)), oklch(.75 .02 var(--h)));
+  --faint: light-dark(oklch(.68 .025 var(--h)), oklch(.57 .02 var(--h)));
+  --accent: light-dark(oklch(.53 var(--chroma) var(--h)), oklch(.8 .115 var(--h)));
+  --accent-2: light-dark(oklch(.58 var(--chroma) calc(var(--h) + 28)), oklch(.86 .1 calc(var(--h) + 28)));
+  --on-accent: light-dark(#ffffff, oklch(.21 .03 var(--h)));
+  --danger: light-dark(#c22f3d, #ff9a9a);
+  --line-active: light-dark(oklch(.52 .115 var(--h) / .055), oklch(.79 .115 var(--h) / .07));
+  --selection: light-dark(oklch(.88 .06 var(--h)), oklch(.42 .06 var(--h)));
+  --selection-soft: light-dark(oklch(.94 .035 var(--h)), oklch(.35 .04 var(--h)));
+  --shadow: 0 1px 2px light-dark(oklch(.4 .05 var(--h) / .08), #0004), 0 6px 22px light-dark(oklch(.4 .05 var(--h) / .09), #0003);
+  --shadow-high: 0 2px 6px light-dark(oklch(.4 .05 var(--h) / .12), #0005), 0 18px 50px light-dark(oklch(.35 .05 var(--h) / .22), #0008);
+  --syn-heading: light-dark(#7a3ea8, #d5b0f7);
   --syn-link: light-dark(#0b63c5, #7ab7ff);
-  --syn-mark: light-dark(#0a7d74, #41c4b7);
+  --syn-mark: light-dark(#c04a2c, #ff9f85);
   --syn-string: light-dark(#8a4b08, #e8b777);
   --syn-keyword: light-dark(#b3264a, #ff91a4);
   --syn-name: light-dark(#0b5a9c, #8cc4f7);
   --syn-value: light-dark(#a04a00, #ffb86b);
-  --syn-comment: light-dark(#5f6b77, #8b95a1);
+  --syn-comment: light-dark(#5f6b77, #9aa4af);
 }
-* { box-sizing: border-box; }
+:root[data-palette='koralle'] { --h: 28; --h2: 85; --chroma: .17; }
+:root[data-palette='beere'] { --h: 355; --h2: 310; --chroma: .18; }
+:root[data-palette='flieder'] { --h: 295; --h2: 230; --chroma: .17; }
+:root[data-palette='wiese'] { --h: 148; --h2: 105; --chroma: .13; }
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: oklch(from var(--faint) l c h / .55) transparent; }
 html, body, #app { height: 100%; margin: 0; }
-body { font: 13px/1.4 var(--ui); color: var(--text); background: var(--chrome); overflow: hidden; user-select: none; }
+body { font: 500 13.5px/1.4 var(--ui); color: var(--text); background: linear-gradient(115deg, var(--chrome), var(--chrome-2)) fixed; overflow: hidden; user-select: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
-button { border: 0; background: none; border-radius: 6px; padding: 5px 8px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+b, strong { font-weight: 750; }
+button { border: 0; background: none; border-radius: 10px; padding: 6px 9px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-weight: 650; transition: background-color .12s, color .12s, box-shadow .12s, scale .12s; }
 button:hover:not(:disabled) { background: var(--hover); }
-button:disabled { opacity: .45; }
-button.primary { background: var(--accent); color: var(--on-accent); padding-inline: 12px; }
-button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, var(--text)); }
+button:active:not(:disabled) { scale: .96; }
+button:disabled { opacity: .4; }
+button.primary { background: linear-gradient(120deg, var(--accent), var(--accent-2)); color: var(--on-accent); padding: 7px 15px; border-radius: 99px; box-shadow: 0 2px 8px oklch(from var(--accent) l c h / .32); }
+button.primary:hover:not(:disabled) { background: linear-gradient(120deg, var(--accent), var(--accent-2)); box-shadow: 0 4px 14px oklch(from var(--accent) l c h / .45); }
 button.on { background: var(--hover); color: var(--accent); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-input:not([type]), input[type='text'], select, textarea { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; }
-input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); margin: 0; }
+/* A tool in its own colour; set --c to a hue. */
+.tint { --tone: light-dark(oklch(.56 .16 var(--c)), oklch(.8 .13 var(--c))); }
+.tint > svg { color: var(--tone); }
+button.tint:hover:not(:disabled) { background: color-mix(in oklch, var(--tone) 15%, transparent); }
+.card { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+.segments { display: flex; gap: 3px; padding: 3px; border-radius: 99px; background: var(--hover); }
+.segments button { flex: 1; justify-content: center; border-radius: 99px; padding: 5px 10px; color: var(--muted); }
+.segments button.on { background: var(--surface); color: var(--accent); box-shadow: 0 1px 4px oklch(.3 .05 var(--h) / .18); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input:not([type]), input[type='text'], select, textarea { width: 100%; background: var(--soft); border: 1.5px solid var(--border); border-radius: 10px; padding: 6px 10px; }
+input:not([type]):focus, input[type='text']:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px oklch(from var(--accent) l c h / .16); }
+input[type='checkbox'], input[type='radio'] { accent-color: var(--accent); margin: 0; width: 15px; height: 15px; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }

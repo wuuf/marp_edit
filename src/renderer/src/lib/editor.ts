@@ -18,6 +18,24 @@ import { styleTags, tags as t } from '@lezer/highlight'
 import type { MarkdownConfig } from '@lezer/markdown'
 import { compactHtml } from './html'
 
+/** Enough to tell words, texts and arrows apart. */
+export const mermaidLanguage = StreamLanguage.define<{ start: boolean }>({
+  startState: () => ({ start: true }),
+  token(stream, state) {
+    if (stream.sol()) state.start = true
+    if (stream.eatSpace()) return null
+    if (stream.match(/^%%.*/)) return 'comment'
+    if (stream.match(/^"[^"]*"?/) || stream.match(/^\|[^|]*\|/)) return 'string'
+    if (stream.match(/^[<xo]?(?:--+|==+|-\.+-)[->xo=]*|^[-.]{1,3}>{1,2}|^<\|--|^:::?/)) return 'keyword'
+    const word = stream.match(/^[\p{L}\p{N}_-]+/u) as RegExpMatchArray | null
+    if (!word) return stream.next(), null
+    const first = state.start
+    state.start = false
+    if (/^(end|direction)$/.test(word[0]) || (first && /^(flowchart|graph|subgraph|sequenceDiagram|participant|actor|note|loop|alt|else|opt|classDiagram|class|classDef|stateDiagram(-v2)?|state|erDiagram|gantt|title|section|dateFormat|axisFormat|pie|mindmap|timeline|journey|gitGraph|style|linkStyle|click)$/i.test(word[0]))) return 'propertyName'
+    return /^\d+$/.test(word[0]) ? 'number' : null
+  }
+})
+
 const stex = StreamLanguage.define(stexMath)
 
 const math: MarkdownConfig = {
@@ -75,11 +93,14 @@ const languages = [
   language('css', ['scss'], css),
   language('sql', ['mysql', 'postgresql', 'sqlite'], sql),
   language('yaml', ['yml'], yaml),
+  language('mermaid', [], () => new LanguageSupport(mermaidLanguage)),
   language('bash', ['sh', 'shell', 'zsh', 'console'], () => new LanguageSupport(StreamLanguage.define(shell)))
 ]
 
-const highlight = HighlightStyle.define([
-  { tag: t.heading, color: 'var(--syn-heading)', fontWeight: '650' },
+export const highlight = HighlightStyle.define([
+  { tag: t.heading1, color: 'var(--syn-heading)', fontWeight: '700', fontSize: '1.35em' },
+  { tag: t.heading2, color: 'var(--syn-heading)', fontWeight: '700', fontSize: '1.18em' },
+  { tag: t.heading, color: 'var(--syn-heading)', fontWeight: '700' },
   { tag: t.strong, fontWeight: '700' },
   { tag: t.emphasis, fontStyle: 'italic' },
   { tag: t.strikethrough, textDecoration: 'line-through' },
@@ -96,19 +117,19 @@ const highlight = HighlightStyle.define([
 const theme = EditorView.theme({
   '&': { height: '100%', color: 'var(--text)', backgroundColor: 'var(--surface)', fontSize: 'var(--editor-size)' },
   '&.cm-focused': { outline: 'none' },
-  '.cm-scroller': { fontFamily: 'var(--mono)', lineHeight: '1.6' },
-  '.cm-content': { padding: '12px 0 40vh', caretColor: 'var(--accent)' },
-  '.cm-line': { padding: '0 18px 0 8px' },
+  '.cm-scroller': { fontFamily: 'var(--mono)', lineHeight: '1.65' },
+  '.cm-content': { padding: '8px 0 40vh', caretColor: 'var(--accent)' },
+  '.cm-line': { padding: '0 20px 0 8px' },
   '.cm-cursor': { borderLeftColor: 'var(--accent)', borderLeftWidth: '2px' },
-  '.cm-gutters': { backgroundColor: 'var(--surface)', color: 'var(--faint)', border: '0', paddingLeft: '6px' },
+  '.cm-gutters': { backgroundColor: 'var(--surface)', color: 'var(--faint)', border: '0', paddingLeft: '8px' },
   '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'var(--line-active)' },
   '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground': { background: 'var(--selection)' },
   '.cm-selectionMatch': { backgroundColor: 'var(--selection-soft)' },
   '.cm-panels': { backgroundColor: 'var(--chrome)', color: 'var(--text)', borderColor: 'var(--border)' },
   '.cm-panel.cm-search': { padding: '8px 10px', fontFamily: 'var(--ui)' },
-  '.cm-textfield': { backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '5px', color: 'inherit' },
-  '.cm-button': { backgroundImage: 'none', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '5px', color: 'inherit' },
-  '.cm-tooltip': { backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '6px' }
+  '.cm-textfield': { backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '8px', color: 'inherit' },
+  '.cm-button': { backgroundImage: 'none', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '8px', color: 'inherit' },
+  '.cm-tooltip': { backgroundColor: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '12px', overflow: 'hidden', boxShadow: 'var(--shadow-high)' }
 })
 
 const phrases = EditorState.phrases.of({

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { render } from '../../src/renderer/src/lib/render'
+import { convert as render } from '../../src/renderer/src/lib/render'
 import * as s from '../../src/renderer/src/lib/slides'
 
 const apply = (text: string, edit: s.Edit | null) => (edit ? text.slice(0, edit.from) + edit.insert + text.slice(edit.to) : text)

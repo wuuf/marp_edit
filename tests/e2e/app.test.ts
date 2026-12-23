@@ -249,6 +249,21 @@ it('exports every format', async () => {
   if (shots) execFileSync('cp', ['-r', pdf, join(work, 'handout.pdf'), join(work, 'a.pptx'), join(work, 'a.html'), join(work, 'vortrag-Folien'), shots])
 }, 180_000)
 
+it('keeps the export dialog open when it is reopened at once', async () => {
+  await menu('export')
+  const dialog = page.locator('dialog[open]')
+  await dialog.waitFor()
+  // The event for closing arrives late, when the dialog is already open again.
+  await dialog.evaluate(async (element: HTMLDialogElement) => {
+    element.close()
+    element.showModal()
+    await new Promise((resolve) => setTimeout(resolve, 200))
+  })
+  expect(await dialog.count()).toBe(1)
+  await page.keyboard.press('Escape')
+  await until(async () => (await dialog.count()) === 0, 'closed dialog')
+})
+
 it('presents with a presenter view', async () => {
   await page.frameLocator('iframe[title="Folienübersicht"]').locator('.slide').nth(1).click()
   await until(async () => (await preview.locator('.slide.active h1').innerText()) === 'Zwei', 'second slide')

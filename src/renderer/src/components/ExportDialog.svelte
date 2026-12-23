@@ -25,7 +25,7 @@
   })
 </script>
 
-<dialog bind:this={dialog} onclose={() => (app.exportOpen = false)} oncancel={(e) => app.exporting && e.preventDefault()} aria-labelledby="export-title">
+<dialog bind:this={dialog} onclose={() => { if (!dialog.open) app.exportOpen = false }} oncancel={(e) => app.exporting && e.preventDefault()} aria-labelledby="export-title">
   <form onsubmit={(e) => { e.preventDefault(); app.export(format, notes, pptx) }}>
     <h2 id="export-title">Exportieren</h2>
     <div class="formats">

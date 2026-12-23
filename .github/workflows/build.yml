@@ -45,8 +45,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
-            app: release/mac-arm64/Marp Editor.app/Contents/MacOS/Marp Editor
+          # Builds for both kinds of Mac. The runners with Apple chips were out of capacity for hours
+          # (macos-latest, app in release/mac-arm64), so the tests run on the Intel version.
+          - os: macos-26-intel
+            app: release/mac/Marp Editor.app/Contents/MacOS/Marp Editor
           - os: windows-latest
             app: release/win-unpacked/Marp Editor.exe
           - os: ubuntu-latest
